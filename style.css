@@ -1,0 +1,674 @@
+/* ==========================================================================
+   DESIGN TOKENS & RESET
+   ========================================================================== */
+:root {
+    --bg-dark: #0f050e;
+    --bg-light: #1e091b;
+    --primary: #ff4d6d;
+    --primary-hover: #ff758f;
+    --accent: #ffd166;
+    --envelope-bg-inside: #4a1235;
+    --envelope-color-top: #ff5c8a;
+    --envelope-color-sides: #e03a6c;
+    --envelope-color-bottom: #c9184a;
+    --glass-bg: rgba(255, 255, 255, 0.07);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --gold: linear-gradient(135deg, #ffe066 0%, #f5af19 100%);
+    --font-heading: 'Playfair Display', Georgia, serif;
+    --font-body: 'Montserrat', sans-serif;
+    --font-cursive: 'Sacramento', cursive;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    width: 100%;
+    min-height: 100vh;
+    background: radial-gradient(circle at center, var(--bg-light) 0%, var(--bg-dark) 100%);
+    font-family: var(--font-body);
+    color: #fff;
+    overflow-x: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1200px;
+}
+
+/* ==========================================================================
+   HIGH-PERFORMANCE BACKGROUNDS
+   ========================================================================== */
+#heart-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.bg-glow {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.15;
+    z-index: 0;
+    pointer-events: none;
+    animation: glow-pulse 10s infinite alternate ease-in-out;
+}
+
+.glow-1 {
+    width: 400px;
+    height: 400px;
+    background-color: var(--primary);
+    top: -100px;
+    left: -100px;
+}
+
+.glow-2 {
+    width: 500px;
+    height: 500px;
+    background-color: var(--envelope-bg-inside);
+    bottom: -150px;
+    right: -150px;
+    animation-delay: -5s;
+}
+
+@keyframes glow-pulse {
+    0% { transform: scale(1) translate(0, 0); opacity: 0.1; }
+    100% { transform: scale(1.3) translate(50px, 50px); opacity: 0.22; }
+}
+
+/* ==========================================================================
+   APP CONTAINER & ENTRANCE
+   ========================================================================== */
+.app-container {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* Spin-in & float entrance for the entire envelope */
+.envelope-wrapper {
+    position: relative;
+    width: 320px;
+    height: 220px;
+    animation: spinIn 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.1) forwards;
+    transform-origin: center center;
+    opacity: 1;
+}
+
+@keyframes spinIn {
+    0% {
+        transform: scale(0.3) rotate(-540deg) translateY(100px);
+        opacity: 0;
+    }
+    70% {
+        transform: scale(1.05) rotate(15deg) translateY(-10px);
+        opacity: 0.9;
+    }
+    100% {
+        transform: scale(1) rotate(0deg) translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes floatEnvelope {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-12px) rotate(1deg); }
+}
+
+/* ==========================================================================
+   3D ENVELOPE STRUCTURAL ELEMENTS
+   ========================================================================== */
+.envelope {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    animation: floatEnvelope 4s ease-in-out infinite 1.5s;
+}
+
+.envelope-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--envelope-bg-inside);
+    border-radius: 6px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Base flap settings */
+.flap {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    transition: transform 0.6s ease-in-out, z-index 0.6s;
+}
+
+/* 1. Top Flap: Opens upward in 3D */
+.top-flap {
+    height: 110px;
+    background-color: var(--envelope-color-top);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    z-index: 5;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+/* 2. Side & Bottom Flaps (create front pocket) */
+.left-flap {
+    width: 170px;
+    background-color: var(--envelope-color-sides);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    z-index: 4;
+}
+
+.right-flap {
+    left: auto;
+    right: 0;
+    width: 170px;
+    background-color: var(--envelope-color-sides);
+    filter: brightness(0.95);
+    clip-path: polygon(100% 0, 100% 100%, 0 50%);
+    z-index: 4;
+}
+
+.bottom-flap {
+    height: 125px;
+    top: auto;
+    bottom: 0;
+    background-color: var(--envelope-color-bottom);
+    clip-path: polygon(0 100%, 100% 100%, 50% 0);
+    z-index: 4;
+}
+
+/* Envelope Shadow underneath */
+.envelope-shadow {
+    position: absolute;
+    width: 90%;
+    height: 15px;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 50%;
+    bottom: -30px;
+    left: 5%;
+    filter: blur(10px);
+    z-index: -1;
+    transition: transform 4s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   WAX SEAL & GLOW EFFECTS
+   ========================================================================== */
+.seal {
+    position: absolute;
+    width: 54px;
+    height: 54px;
+    top: 110px;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(1);
+    z-index: 6;
+    background: radial-gradient(circle, #ff0055 0%, #b30000 100%);
+    border-radius: 50%;
+    box-shadow: 0 4px 15px rgba(179, 0, 0, 0.6), inset 0 2px 4px rgba(255, 255, 255, 0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.5);
+}
+
+.seal-inner {
+    width: 42px;
+    height: 42px;
+    border: 2px dashed rgba(255, 209, 102, 0.4);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.seal-heart {
+    font-size: 22px;
+    color: var(--accent);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    animation: heartBeat 1.5s infinite;
+}
+
+.seal-pulse {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border: 3px solid var(--primary);
+    border-radius: 50%;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    pointer-events: none;
+    animation: pulseRing 2s infinite ease-out;
+}
+
+@keyframes heartBeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+}
+
+@keyframes pulseRing {
+    0% { transform: scale(0.95); opacity: 0.8; }
+    100% { transform: scale(1.5); opacity: 0; }
+}
+
+.seal:hover {
+    transform: translate(-50%, -50%) scale(1.12);
+    box-shadow: 0 6px 20px rgba(255, 0, 85, 0.7);
+}
+
+/* Banner/Tooltip Click Prompter */
+.tooltip-click {
+    position: absolute;
+    bottom: -65px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--gold);
+    color: #1e091b;
+    padding: 8px 20px;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    box-shadow: 0 4px 15px rgba(245, 175, 25, 0.4);
+    white-space: nowrap;
+    z-index: 10;
+    animation: bounceTooltip 2s infinite;
+}
+
+@keyframes bounceTooltip {
+    0%, 100% { transform: translate(-50%, 0); }
+    50% { transform: translate(-50%, -8px); }
+}
+
+/* ==========================================================================
+   THE INNER CARD
+   ========================================================================== */
+.card {
+    position: absolute;
+    width: 290px;
+    height: 190px;
+    top: 15px;
+    left: 15px;
+    background: #fff;
+    border-radius: 4px;
+    z-index: 2;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1),
+                height 0.8s cubic-bezier(0.25, 1, 0.5, 1),
+                width 0.8s cubic-bezier(0.25, 1, 0.5, 1),
+                left 0.8s cubic-bezier(0.25, 1, 0.5, 1),
+                top 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+    cursor: pointer;
+}
+
+/* Card Cover State (before click) */
+.card-cover {
+    position: absolute;
+    z-index: 5;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #fff7f9 0%, #ffeef3 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    text-align: center;
+    border: 2px solid rgba(255, 77, 109, 0.15);
+    transition: opacity 0.5s ease-out;
+}
+
+.card-cover-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.heart-icon {
+    font-size: 32px;
+    margin-bottom: 8px;
+    animation: heartBeat 2s infinite;
+}
+
+.card-cover h3 {
+    font-family: var(--font-heading);
+    color: var(--envelope-color-bottom);
+    font-size: 1.15rem;
+    margin-bottom: 6px;
+}
+
+.click-prompt-text {
+    font-size: 0.75rem;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   REVEALED CARD CONTENT STATE (EXPANDED)
+   ========================================================================== */
+.card-content {
+    opacity: 0;
+    visibility: hidden;
+    z-index: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 30px;
+    overflow-y: auto;
+    transition: opacity 0.6s ease-in-out 0.2s;
+    background: rgba(255, 255, 255, 0.08); /* Fallback */
+}
+
+/* Glassmorphism for card content */
+.envelope-wrapper.card-open .card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(25px) saturate(180%);
+    -webkit-backdrop-filter: blur(25px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4), 
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    cursor: default;
+}
+
+.envelope-wrapper.card-open .card-cover {
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.envelope-wrapper.card-open .card-content {
+    opacity: 1;
+    visibility: visible;
+    z-index: 5;
+}
+
+/* Elegant Typography of Card Content */
+.card-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.card-header h2 {
+    font-family: var(--font-heading);
+    color: #fff;
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    text-shadow: 0 2px 10px rgba(255, 77, 109, 0.3);
+}
+
+.divider {
+    width: 60px;
+    height: 3px;
+    background: var(--gold);
+    margin: 12px auto 0;
+    border-radius: 2px;
+}
+
+.card-body {
+    flex-grow: 1;
+    overflow-y: auto;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 25px;
+    padding-right: 5px;
+}
+
+.card-body p {
+    margin-bottom: 15px;
+    text-align: justify;
+}
+
+/* Custom Scrollbar for Card Body */
+.card-body::-webkit-scrollbar {
+    width: 5px;
+}
+.card-body::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+}
+.card-body::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+}
+
+/* Specially Styled Text Classes */
+.humor-text {
+    color: var(--accent);
+    font-weight: 700;
+    text-decoration: underline dashed rgba(255, 209, 102, 0.5);
+    cursor: help;
+}
+
+.love-hearts {
+    color: var(--primary);
+    font-weight: 700;
+    letter-spacing: 2px;
+    display: inline-block;
+    animation: heartBeat 1.2s infinite;
+}
+
+/* ==========================================================================
+   BUTTONS AND ACTIONS
+   ========================================================================== */
+.card-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: auto;
+}
+
+.btn-thanks {
+    background: linear-gradient(135deg, var(--primary) 0%, #ff1a40 100%);
+    color: white;
+    border: none;
+    padding: 14px 32px;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(255, 77, 109, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 0.5px;
+    outline: none;
+}
+
+.btn-thanks:hover {
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 15px 30px rgba(255, 77, 109, 0.6);
+    background: linear-gradient(135deg, var(--primary-hover) 0%, var(--primary) 100%);
+}
+
+.btn-thanks:active {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: 0 5px 15px rgba(255, 77, 109, 0.3);
+}
+
+.btn-icon {
+    font-size: 1.15rem;
+}
+
+/* ==========================================================================
+   INTERACTIVE TRIGGER STATES
+   ========================================================================== */
+
+/* State 1: Envelope opens (Top flap flips back) */
+.envelope-wrapper.open .top-flap {
+    transform: rotateX(180deg);
+    z-index: 1; /* Sinks behind card when open */
+}
+
+/* State 2: Seal disappears */
+.envelope-wrapper.open .seal {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* State 3: Tooltip hides */
+.envelope-wrapper.open .tooltip-click {
+    opacity: 0;
+    transform: translate(-50%, 20px);
+    transition: all 0.4s ease-in;
+    pointer-events: none;
+}
+
+/* State 4: Card slides up slightly out of envelope */
+.envelope-wrapper.open .card {
+    transform: translateY(-110px);
+}
+
+/* State 5: Card fully expands to overlay glass-morphic sheet */
+.envelope-wrapper.card-open {
+    animation: none; /* Stops constant float animation for layout stability */
+    transform: none !important;
+}
+
+.envelope-wrapper.card-open .envelope {
+    cursor: default;
+    box-shadow: none;
+    animation: none;
+}
+
+.envelope-wrapper.card-open .card {
+    position: absolute;
+    z-index: 100;
+    top: 50%;
+    left: 50%;
+    width: 440px;
+    height: 520px;
+    transform: translate(-50%, -50%) scale(1.05);
+    pointer-events: auto;
+    max-height: 85vh;
+}
+
+/* Fade out background envelope when card is fully opened for distraction-free reading */
+.envelope-wrapper.card-open .flap, 
+.envelope-wrapper.card-open .envelope-bg, 
+.envelope-wrapper.card-open .envelope-shadow {
+    opacity: 0.15;
+    transition: opacity 0.8s ease-in-out;
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (MOBILE ADAPTABILITY)
+   ========================================================================== */
+@media (max-width: 480px) {
+    .envelope-wrapper {
+        width: 280px;
+        height: 190px;
+    }
+    
+    .envelope-shadow {
+        bottom: -25px;
+    }
+    
+    .top-flap {
+        height: 95px;
+    }
+    
+    .left-flap {
+        width: 150px;
+    }
+    
+    .right-flap {
+        width: 150px;
+    }
+    
+    .bottom-flap {
+        height: 110px;
+    }
+    
+    .seal {
+        width: 48px;
+        height: 48px;
+        top: 95px;
+    }
+    
+    .seal-inner {
+        width: 36px;
+        height: 36px;
+    }
+    
+    .seal-heart {
+        font-size: 18px;
+    }
+    
+    .card {
+        width: 250px;
+        height: 160px;
+        top: 15px;
+        left: 15px;
+    }
+    
+    .envelope-wrapper.open .card {
+        transform: translateY(-90px);
+    }
+    
+    .card-content {
+        padding: 20px;
+    }
+    
+    .card-header h2 {
+        font-size: 1.45rem;
+    }
+    
+    .card-body {
+        font-size: 0.88rem;
+        line-height: 1.6;
+        margin-bottom: 15px;
+    }
+    
+    .btn-thanks {
+        padding: 12px 26px;
+        font-size: 0.9rem;
+    }
+
+    .envelope-wrapper.card-open .card {
+        width: 320px;
+        max-width: 92vw;
+        height: 480px;
+        max-height: 80vh;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(1.02);
+    }
+}
+
+/* Tall screen refinements */
+@media (min-height: 800px) and (min-width: 481px) {
+    .envelope-wrapper.card-open .card {
+        min-height: 520px;
+    }
+}

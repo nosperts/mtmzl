@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sana Özel Bir Mektup 💌</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Sacramento&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css?v=1.3">
+</head>
+<body>
+    <!-- Background Canvas for Hearts & Particles -->
+    <canvas id="heart-canvas"></canvas>
+
+    <!-- Ambient Glowing Background Circles -->
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+
+    <main class="app-container">
+        <!-- The Interactive 3D Envelope Wrapper -->
+        <div class="envelope-wrapper" id="envelope-wrapper">
+            <div class="envelope" id="envelope">
+                <!-- Envelope Background Base (Prevents overflow clipping bugs) -->
+                <div class="envelope-bg"></div>
+
+                <!-- Top Flap (closes/opens the envelope) -->
+                <div class="flap top-flap"></div>
+                
+                <!-- Side & Bottom Flaps (creates the envelope look) -->
+                <div class="flap left-flap"></div>
+                <div class="flap right-flap"></div>
+                <div class="flap bottom-flap"></div>
+
+                <!-- The Inner Letter/Card -->
+                <div class="card" id="card">
+                    <!-- Front view of the card (Prompt to click) -->
+                    <div class="card-cover" id="card-cover">
+                        <div class="card-cover-content">
+                            <span class="heart-icon">❤️</span>
+                            <h3>Sana Bir Mesajım Var</h3>
+                            <p class="click-prompt-text">Okumak İçin Tıkla</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Content inside the card (Visible after clicking) -->
+                    <div class="card-content" id="card-content">
+                        <div class="card-header">
+                            <h2>Sevgili Ablama... 💕</h2>
+                            <div class="divider"></div>
+                        </div>
+                        <div class="card-body">
+                            <p>
+                                Abla sen hayatımda tanıdığım en güzel insanlardan birisisin. Kalbin o kadar güzel, temiz ki insanın sana kanı ısınıyor. Sohbetin çok sarıyor, <span class="humor-text" title="Sadece şaka! 😜">tipin obeze benziyor</span> 🤭 Hiç şüphesiz ki bugüne kadar bana doğru yolu hep gösterdin, destek oldun. Çok teşekkür ediyorum. 
+                            </p>
+                            <p>
+                                Her ne kadar sana hak ettiğin kadar destek çıkamasam da, yüzünü güldürmek için böyle bir şey yapmak istedim. Sen bu sevgiye, saygıya layık bir insansın. Bayramın tekrardan kutlu olsun. Seni çok seviyorum! <span class="love-hearts">&lt;3 &lt;3 &lt;3</span>
+                            </p>
+                        </div>
+                        <div class="card-footer">
+                            <button id="thanks-button" class="btn-thanks">
+                                <span class="btn-icon">💝</span> Teşekkür Et
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Envelope Seal Button (Click to open) -->
+                <div class="seal" id="seal">
+                    <div class="seal-inner">
+                        <span class="seal-heart">❤</span>
+                    </div>
+                    <div class="seal-pulse"></div>
+                </div>
+
+                <!-- Glow/Shadow Effect underneath -->
+                <div class="envelope-shadow"></div>
+            </div>
+            
+            <!-- Tooltip pointing to click -->
+            <div class="tooltip-click" id="tooltip">Bana Tıkla ✉️</div>
+        </div>
+    </main>
+
+    <!-- Custom Interaction Script -->
+    <script src="script.js?v=1.3"></script>
+</body>
+</html>
